@@ -22,7 +22,7 @@ from multiprocessing import Pool
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from geo import *
 from roofs import Roofs
-import bridges
+import bridges, models, forts
 
 GEO, OUT = sys.argv[1], sys.argv[2]
 # what only someone local knows, all optional: {"fresh": [names of dammed or fresh water], "dense": [area names], "landmarks": [[regex, style, tint]]}
@@ -111,8 +111,9 @@ ocean_parts = [p for g in ocean for p in shapely.get_parts(g)]
 wt_tree, oc_tree, pier_tree = STRtree(wt_geo), STRtree(ocean_parts), STRtree(piers)
 area_order = ['residential', 'commercial', 'industrial', 'campus', 'aerodrome', 'railyard', 'cemetery', 'reserve', 'park', 'golf', 'wetland', 'wood', 'scrub', 'grass', 'beach', 'rock', 'construction', 'parking', 'apron', 'plaza', 'track', 'pitch', 'playground', 'pool']
 AREAS = sorted([(p, c) for g, c, n, s in L['area'] for p in shapely.get_parts(g) if p.geom_type == 'Polygon' and p.area > 20], key=lambda a: (area_order.index(a[1]), -a[0].area))
-ar_tree = STRtree([a[0] for a in AREAS])
 log('areas', len(AREAS))
+FORTS = forts.load()   # earthworks with a surface of their own (cities/<CITY>/forts.json), set into a hole in the ground
+FORT = shapely.unary_union([w.area for w in FORTS]) if FORTS else Polygon()
 
 # ------------------------------------------------------------------ roads
 WIDTH = {0: 3.7, 1: 3.6, 2: 3.5, 3: 3.4, 4: 3.2, 5: 3.0, 6: 2.8, 7: 3.0, 8: 2.0, 9: 2.4}
@@ -138,6 +139,10 @@ for g, c, link, br, tn, ly, name, ln, ow, svc, ref, sw, hw, ms, lit in L['road']
     except Exception: lyr = 0
     if hw == 'footway' and g.length < 4: continue
     ROADS.append((g, c, MAT[mat], w, br, lyr, one, n, name, link, lit))
+if FORTS:
+    AREAS = [(p, c) for g, c in AREAS for p in (shapely.get_parts(shapely.difference(g, FORT)) if g.intersects(FORT) else [g]) if p.geom_type == 'Polygon' and p.area > 20]
+    ROADS = [(p, *r[1:]) for r in ROADS for p in (shapely.get_parts(shapely.difference(r[0], FORT)) if r[0].intersects(FORT) else [r[0]]) if p.geom_type == 'LineString' and p.length > 1]
+ar_tree = STRtree([a[0] for a in AREAS])
 ROADS, TAPER = bridges.approaches(BRIDGES, ROADS)
 rd_tree = STRtree([r[0] for r in ROADS])
 RAILS = [(g, k, br, tn, n, s) for g, k, br, tn, ly, n, s, u in L['rail'] if not tn]
@@ -303,7 +308,9 @@ def ground_tile(tx, ty):
     if not hasland and inl.area < 1 and not deck: return None
     cells = grid_cells(x0, n0, TILE, 32); ct = STRtree(cells)
     base, ov_, st, wa = Mesh(), Mesh(), Mesh(), Mesh()
-    drape(base, land, cells, ct, MAT['land'], height)
+    pit = shapely.intersection(land, FORT) if FORTS and land.intersects(FORT) else None
+    drape(base, land.difference(pit) if pit is not None else land, cells, ct, MAT['land'], height)
+    if pit is not None: drape(base, pit, cells, ct, MAT['land'], lambda x, n: height(x, n) - 15)   # out of sight, under the fort
     skirt_edges(base, land, bx, height, 7, MAT['seawall'])
     po = pr.difference(land).buffer(0)
     pz = lambda x, n: np.maximum(height(x, n), 2.5)
@@ -432,7 +439,7 @@ if len(bg):
     bg = shapely.transform(bg, lambda c: np.column_stack(fwd(c[:, 0], c[:, 1])))
 # towers shaped by hand (cities/<CITY>/towers.json): each takes the place of every footprint that
 # lies mostly inside it, or that covers most of it
-SHAPED, GONE = {}, set(); _p = os.path.join(CITY_DIR, 'towers.json')
+SHAPED, GONE, LOOK = {}, set(), {}; _p = os.path.join(CITY_DIR, 'towers.json')
 if len(bg) and os.path.exists(_p):
     _t = STRtree(bg)
     for w in json.load(open(_p, encoding='utf8')):
@@ -441,8 +448,15 @@ if len(bg) and os.path.exists(_p):
         ks = [k for k in _t.query(u, predicate='intersects') if k not in GONE and k not in SHAPED and shapely.intersection(bg[k], u).area > .5 * min(bg[k].area, u.area)]
         if not ks: print('towers.json: no footprint under', w['name']); continue
         m = max(ks, key=lambda k: bg[k].area); bg[m] = u; GONE.update(k for k in ks if k != m)
+        if 'style' in w: LOOK[m] = (w['name'], *w['style'])
         # each level stands on the highest one that carries it, or on the ground
         SHAPED[m] = [(q, max((b for p, b in lv if b < t and shapely.intersection(p, q).area > .97 * q.area), default=0.0), t) for g, t in lv for q in polys(g)]
+MODELS = models.load()   # small landmarks with a form of their own (cities/<CITY>/models.json)
+for w in MODELS:
+    if w.keep and len(bg): hit = shapely.area(shapely.intersection(bg, w.foot)); w.under = bg[int(hit.argmax())] if hit.max() > 0 else None
+FENCES = models.fences()
+if FORTS and len(bg): GONE.update(int(k) for k in np.where(shapely.contains(FORT, shapely.centroid(bg)))[0])
+for w in [m for m in MODELS if not m.keep]: GONE.update(int(k) for k in np.where(shapely.area(shapely.intersection(bg, w.foot)) > .4 * np.minimum(shapely.area(bg), w.foot.area))[0]) if len(bg) else None
 cent = shapely.get_coordinates(shapely.centroid(bg)) if len(bg) else np.zeros((0, 2))
 bt = np.floor(cent / TILE).astype(int) if len(bg) else np.zeros((0, 2), int)
 BYT = collections.defaultdict(list)
@@ -600,6 +614,7 @@ def building_tile(tx, ty):
             else: h = 8.0
         h = float(np.clip(h, 2.6, 250 if room is None else max(3.0, min(250, room)))); r = rnd01(x, n)
         lm = landmark(nm)
+        if k in LOOK: nm = LOOK[k][0]; lm = LOOK[k][1:]
         for p in polys(g):
             c = shapely.get_coordinates(p); z0 = float(height(c[:, 0], c[:, 1]).min()); area = p.area
             sty_name, tint = lm if lm else (style(hood, h, area, bcls, sub or '', r), 0)
@@ -629,6 +644,18 @@ def building_tile(tx, ty):
                 v, t = extrude(ps, z0, z0 + h); B.add(v, z0, sty, r, t, z0 + h, ox, on, tint)
             emit_mid(p, z0, z0 + (h if sty else h * .9), sty, r, tint)
 
+    for w in MODELS:
+        if not (x0 <= w.c[0] < x0 + TILE and n0 <= w.c[1] < n0 + TILE): continue
+        z0 = w.ground(height)
+        if not w.keep: rec(*w.foot.bounds, z0, z0 + w.top, w.name)
+        for v, i, sty, tint in w.meshes(z0): B.add(v, z0, STY[sty], .5, i, z0 + w.top, ox, on, tint); M.add(v, z0, STY[sty], .5, i, z0 + w.top, ox, on, tint)
+    for w in FORTS:
+        for v, i, tint in w.meshes(x0, n0, TILE, over_ground, tri_poly):
+            for S in (B, M): S.add(v, w.d['low'], STY['structure'], .5, i, w.d['low'] + 30, ox, on, tint)
+    for w in FENCES:
+        for v, i, sty, tint, z0, fine in w.pieces(x0, n0, TILE, height):
+            B.add(v, z0, STY[sty], .5, i, z0 + w.h, ox, on, tint)
+            if not fine: M.add(v, z0, STY[sty], .5, i, z0 + w.h, ox, on, tint)
     for w in BRIDGES:
         if not w.line.buffer(60).intersects(bx): continue
         near = [ROADS[k][0].buffer(ROADS[k][3] / 2 + 1.5) for k in rd_tree.query(w.line.buffer(30), predicate='intersects') if not ROADS[k][4]]; near = shapely.union_all(near); shapely.prepare(near)
@@ -652,10 +679,11 @@ def building_tile(tx, ty):
     # ---- trees: OSM tree nodes + organic woodland/park canopy scatter
     pts_list = []
     for px, py, ph in OSM_TREES.get((tx, ty), []):
+        if FORTS and shapely.contains_xy(FORT, px, py): continue
         pts_list.append((px - x0, py - n0, ph))
     canopy_hits = [k for k in ar_tree.query(bx, predicate='intersects') if AREAS[k][1] in CANOPY_DENSITY]
     if canopy_hits:
-        kill = list(bld_geoms)
+        kill = list(bld_geoms) + [w.clear for w in FORTS if w.clear.intersects(bx)]
         kill += [shapely.intersection(ocean_parts[k], bx) for k in oc_tree.query(bx, predicate='intersects')]
         kill += [wt_geo[k] for k in wt_tree.query(bx, predicate='intersects')]
         kill += [ROADS[k][0].buffer(ROADS[k][3] / 2 + 2.5) for k in rd_tree.query(bx, predicate='intersects') if ROADS[k][1] <= 5]

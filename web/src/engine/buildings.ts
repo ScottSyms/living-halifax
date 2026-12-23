@@ -31,6 +31,22 @@ void main(){
   if(tint==9){ wall=vec3(.84,.84,.82); roof=vec3(.80,.80,.78); }
   if(tint==10) wall=roof=vec3(.56,.69,.59); /* painted bridge steel */
   if(tint==11) wall=roof=vec3(.72,.70,.60); /* bridge cable */
+  if(tint==12) wall=roof=vec3(.42,.55,.48); /* weathered copper */
+  if(tint==13) wall=roof=vec3(.07,.12,.24); /* clock face */
+  if(tint==14) wall=roof=vec3(.86,.86,.83); /* white paint */
+  if(tint==15) wall=roof=vec3(.40,.41,.41); /* slate */
+  if(tint==16) wall=roof=vec3(.66,.65,.62); /* granite */
+  if(tint==17) wall=roof=vec3(.47,.43,.38); /* ironstone */
+  if(tint==18) wall=roof=vec3(.50,.27,.20); /* church brick */
+  if(tint==19) wall=roof=vec3(.12,.14,.18); /* church window */
+  if(tint==20) wall=roof=vec3(.76,.71,.61); /* cream stucco */
+  if(tint==21) wall=roof=vec3(.66,.33,.27); /* red metal roof */
+  if(tint==22) wall=roof=vec3(.07,.08,.08); /* iron railings */
+  if(tint==24){ wall=roof=vec3(.60,.68,.41)*(.94+.12*noise(vW.xz*.12)); } /* grass on earthworks */
+  if(tint==25) wall=roof=vec3(.83,.78,.68); /* gravel */
+  if(tint==26) wall=roof=vec3(.62,.61,.58); /* paving */
+  if(tint==27) wall=roof=vec3(.47,.38,.30); /* brown shingles */
+  if(tint==23) wall=roof=vec3(.52,.13,.12); /* painted trim */
   wall=mix(vec3(dot(wall,vec3(.333))),wall,.92); wall*=.92+.18*r3;
   float up=N.y, spec=0.; vec3 alb; vec3 emit=vec3(0.); float ao=1.;
   if(up>.32){ alb=roof*(.9+.2*r3); float pitched=1.-smoothstep(.93,.985,up); alb*=.94+.1*noise(vP.xz*.07+r);
@@ -65,6 +81,8 @@ void main(){
     ao=mix(.52,1.,smoothstep(-1.,9.,v)); if(glass>.5) ao=mix(ao,1.,.3);
   }
   if(tint==1&&H>40.&&up>.12&&up<.93&&vH>H*.72){ alb=vec3(.93,.66,.17); spec=.6; emit+=vec3(1.,.72,.28)*uLamps*.3; } ${'' /* only the curved dome is gilded */}
+  if(tint>=24) emit*=0.;
+  if(tint==19) emit+=vec3(1.,.72,.40)*uLamps*.45;
   if(tint==3&&vH>H*.6){ alb=vec3(.88,.87,.83); emit*=0.; spec=0.; }
   if(tint==5&&up<=.32) alb=mix(alb,vec3(.09,.23,.16),.85);
   if(tint==6){ alb=vec3(.92,.92,.94); emit=mix(vec3(1.,.96,.92),vec3(1.,.12,.08),smoothstep(.22,.3,abs(vH/max(H,1.)-.55)))*uLamps*1.4; }

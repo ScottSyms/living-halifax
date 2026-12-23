@@ -56,6 +56,57 @@ describe('Halifax towers', () => {
     }
   });
 });
+describe('Halifax landmarks', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')) as any[];
+  it('has One 77 as the tallest building, then Fenwick Tower', () => {
+    const tops = read('towers.json').map((t) => [t.name, Math.max(...t.levels.map((l: any) => l.h))] as const).sort((a, b) => b[1] - a[1]);
+    expect(tops[0]).toEqual(['One 77', 111]); expect(tops.find((t) => t[0].includes('Fenwick'))![1]).toBeCloseTo(98.7);
+    // a permit may count its height from the sea: any that would top One 77 has a shape of its own that says otherwise
+    for (const [lon, lat] of read('newer.json').filter((b) => b[2] >= 111)) expect(read('towers.json').some((t) => t.levels.some((l: any) => l.rings[0].some((q: number[]) => Math.hypot((q[0]! - lon) * 79000, (q[1]! - lat) * 111000) < 40)))).toBe(true);
+  });
+  it('has a Town Clock with faces below its dome', () => {
+    const c = read('models.json').find((m) => m.name === 'Halifax Town Clock'), face = c.parts.find((p: any) => p.clocks), top = Math.max(...c.parts.flatMap((p: any) => (p.profile ?? []).map((q: number[]) => q[1])));
+    expect(face.z).toBeLessThan(top); expect(top).toBeCloseTo(19.7);
+  });
+});
+describe('Halifax steeples and railings', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')) as any[];
+  it('has steeples that rise from a shoulder to a tip', () => {
+    const all = read('steeples.json'); expect(all.length).toBeGreaterThan(40);
+    for (const s of all) { expect(s.top).toBeGreaterThan(s.shoulder); expect(s.width).toBeGreaterThan(0.5); expect(s.width).toBeLessThan(10); expect(s.top).toBeLessThan(35); }
+  });
+  it('has a closed railing round the Public Gardens, with gates on its line', () => {
+    const f = read('fences.json').find((w) => w.name.includes('Public Gardens')); expect(f.line[0]).toEqual(f.line.at(-1)); expect(f.gates.length).toBeGreaterThan(3); expect(f.height).toBeLessThan(3);
+  });
+});
+describe('Halifax church roofs', () => {
+  it('has pitched roofs that rise from their eaves, on churches with steeples', () => {
+    const read = (f: string) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')) as any[]; const all = read('churches.json'), tips = read('steeples.json'); expect(all.length).toBeGreaterThan(35);
+    for (const c of all) {
+      const halls = c.parts.filter((p: any) => p.hall); expect(halls.length).toBeGreaterThan(0);
+      for (const h of halls) { expect(h.z[2]).toBeGreaterThan(h.z[1]); expect(h.z[2]).toBeLessThan(22); }
+      expect(tips.some((s) => Math.hypot((s.at[0] - c.at[0]) * 79000, (s.at[1] - c.at[1]) * 111000) < 45)).toBe(true);
+    }
+  });
+});
+describe('Halifax Citadel', () => {
+  it('has a measured surface, an outline and buildings that stand on its parade', () => {
+    const [f] = JSON.parse(readFileSync(new URL('../forts.json', import.meta.url), 'utf8')); expect(f.name).toContain('Citadel'); expect(f.outline.length).toBeGreaterThan(12);
+    expect(readFileSync(new URL(`../${f.grid}`, import.meta.url)).subarray(1, 4).toString()).toBe('PNG'); expect(f.low + 255 * f.step).toBeGreaterThan(75);
+    const cav = JSON.parse(readFileSync(new URL('../models.json', import.meta.url), 'utf8')).find((m: any) => m.name === 'Cavalier Building'); expect(cav.base).toBeGreaterThan(65); expect(cav.base).toBeLessThan(68);
+  });
+});
+describe('Halifax churches', () => {
+  const all = JSON.parse(readFileSync(new URL('../models.json', import.meta.url), 'utf8')) as any[];
+  const top = (n: string) => Math.max(...all.find((m) => m.name === n).parts.flatMap((p: any) => [...(p.profile ?? []).map((q: number[]) => q[1]), ...(Array.isArray(p.z) ? p.z : [])]));
+  it('has the landmark churches, St Mary\'s with the tallest spire', () => {
+    for (const n of ["St Paul's Church", "Little Dutch Church", "St George's Round Church", "St Patrick's Church", "St Matthew's United Church"]) expect(top(n)).toBeLessThan(top("St Mary's Cathedral Basilica"));
+    expect(top("St Mary's Cathedral Basilica")).toBeCloseTo(57); expect(top('Little Dutch Church')).toBeLessThan(12);
+  });
+  it('has a middle, a turn and known parts for each', () => {
+    for (const m of all) { expect(m.at[0]).toBeGreaterThan(-64); expect(m.at[1]).toBeGreaterThan(44); expect(Number.isFinite(m.turn)).toBe(true); for (const p of m.parts) expect(['box', 'hip', 'hall', 'round', 'posts', 'clocks', 'windows', 'rail'].filter((k) => k in p)).toHaveLength(1); }
+  });
+});
 describe('Halifax bridges', () => {
   const bridges = JSON.parse(readFileSync(new URL('../bridges.json', import.meta.url), 'utf8')) as { name: string; deck: number[][]; towers: [number, number]; ends: [number, number]; top: number }[];
   it('has the published main spans, and decks that clear the water and climb without a jump', () => {
