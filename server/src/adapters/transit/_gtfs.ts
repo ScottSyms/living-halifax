@@ -39,6 +39,20 @@ export function vehiclePositions(buf: Buffer): { t?: number; vehicles: RtVehicle
   return { t: t ? t * 1000 : undefined, vehicles };
 }
 
+export interface RtAlert { id: string; header: string; text: string; cause?: number; effect?: number; causeText?: string; effectText?: string; periods: { start?: number; end?: number }[]; routes: string[]; stops: string[] }
+/** GTFS-realtime service alerts, in English where the agency gives a choice. */
+export function serviceAlerts(buf: Buffer): RtAlert[] {
+  const all = (m: Map<number, Field[]> | undefined, n: number) => (m?.get(n) ?? []).filter((v): v is Buffer => Buffer.isBuffer(v)).map(pb);
+  const text = (m: Map<number, Field[]> | undefined) => { const t = all(m, 1), en = t.find((x) => /^en/i.test(str(x, 2) ?? '')) ?? t[0]; return str(en, 1) ?? ''; };
+  return all(pb(buf), 2).flatMap((e) => {
+    const a = msg(e, 5); if (!a) return []; const who = all(a, 5);
+    // some agencies write "until further notice" as a date centuries away
+    const when = all(a, 1).map((p) => { const s = num(p, 1), n = num(p, 2); return { start: s ? s * 1000 : undefined, end: n && n < 4e9 ? n * 1000 : undefined }; });
+    return [{ id: str(e, 1) ?? '', header: text(msg(a, 10)), text: text(msg(a, 11)), cause: num(a, 6), effect: num(a, 7), causeText: text(msg(a, 17)), effectText: text(msg(a, 18)), periods: when,
+      routes: who.map((w) => str(w, 2)).filter((x): x is string => !!x), stops: who.map((w) => str(w, 5)).filter((x): x is string => !!x) }];
+  });
+}
+
 /** Read selected files from a GTFS zip (central directory, stored or deflated; no zip64). */
 export function unzip(buf: Buffer, names: string[]): Record<string, string> {
   const out: Record<string, string> = {};

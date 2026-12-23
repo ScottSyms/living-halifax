@@ -1,4 +1,4 @@
-"""Build the 10 m ground elevation raster for the city from AWS Terrarium elevation tiles (z13)."""
+"""Build the 10 m ground elevation raster for the city from AWS Terrarium elevation tiles (z13), under any measured ground in dtm10.npy."""
 import sys, os, io, math, numpy as np, requests, concurrent.futures as cf
 from PIL import Image
 from scipy import ndimage
@@ -43,6 +43,8 @@ if os.path.exists(R + '/dtm10.npy'):
     d = np.load(R + '/dtm10.npy')
     bad = ~np.isfinite(d)
     d2 = np.where(bad, g, d)
+    if bad.any() and not bad.all():   # ease from the measured ground into the coarse one over 500 m, so no step shows where the survey ends
+        far, near = ndimage.distance_transform_edt(bad, return_indices=True); d2 = d2 + np.where(bad, (d - g)[near[0], near[1]] * np.clip(1 - far / 50, 0, 1), 0)
 else:
     d2 = g
 np.save(R + '/dtm10f.npy', d2.astype('f4'))

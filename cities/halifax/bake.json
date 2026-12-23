@@ -1,0 +1,23 @@
+{
+  "osm": "https://download.geofabrik.de/north-america/canada/nova-scotia/nova-scotia-latest.osm.pbf",
+  "gtfs": [
+    "https://gtfs.halifax.ca/static/google_transit.zip"
+  ],
+  "lidar": {
+    "dsm": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/10_3-mosaic-1m-dsm.tif",
+    "dtm": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-1m/10_3-mosaic-1m-dtm.tif"
+  },
+  "dense": [
+    "Halifax",
+    "Dartmouth",
+    "Bedford",
+    "Lower Sackville",
+    "Eastern Passage",
+    "Cole Harbour",
+    "Westphal",
+    "Shearwater",
+    "Timberlea",
+    "Beechville",
+    "Lakeside"
+  ]
+}

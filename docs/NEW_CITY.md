@@ -62,12 +62,16 @@ reading the state's OpenStreetMap file.
 If you already have another city's tiles there (Boston's, from `tools/get-city.sh`), the bake stops and tells you. Move them, or
 set `TILES_DIR` to another folder.
 
-Three optional files make the bake better. Add them when you want to, and bake again:
+Some optional files make the bake better. Add them when you want to, and bake again:
 
 | File | What it adds |
 |---|---|
 | `bake.json` → `"gtfs": [addresses]` | Transit lines drawn on the map, from each agency's static GTFS zip. Vehicles then follow them. |
 | `bake.json` → `"landmarks": [[regex, style, tint]]` | Materials for named buildings. Styles: wood, brick, brownstone, stone, concrete, glass, industrial, civic, structure, modern. |
+| `bake.json` → `"lidar": {"dsm": address, "dtm": address}` | Measured building heights, from a LiDAR surface and terrain model: cloud-optimized GeoTIFFs on one grid. Only the blocks under buildings are downloaded. The terrain model also gives the ground its height, at 10 m, in place of the coarser worldwide tiles. |
+| `newer.json` | Buildings put up since the LiDAR was flown, as `[lon, lat, height in metres, storeys, year]`. Halifax makes its own from open building permits (`cities/halifax/bake/newer.py`). |
+| `towers.json` | Shapes for buildings that are one plain block without it, such as towers newer than the LiDAR: `[{name, from, levels: [{h, rings}]}]`, with `h` the roof height in metres above the ground and `rings` the outline as `[lon, lat]`, outer first. Each entry replaces every footprint that lies mostly inside it or covers most of it. `from` says where the shape came from. |
+| `bridges.json` | Suspension bridges with their decks at the measured height, and towers, cables, hangers and piers. The fields are listed at the top of `tools/bake/bridges.py`; Halifax has two. |
 | `areas.geojson` | Named neighborhoods as polygons with a `name`. They label the map and mark where streets are lit and built up. `bake.json` → `"dense"` can limit that to some of them. Without the file, the 2.5 km about the centre is one area named after the city. |
 
 A place with an official 3D model or LiDAR can have its own recipe instead, as `cities/<id>/bake.sh`; Boston's is the example.

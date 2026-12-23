@@ -1,0 +1,329 @@
+{
+  "v": 1,
+  "id": "halifax",
+  "name": "Halifax",
+  "title": "Living Halifax",
+  "region": "Halifax Harbour and Bedford Basin",
+  "description": "Halifax and Dartmouth in miniature, from the harbour mouth to Bedford Basin: buses, ferries, ships and planes where they really are.",
+  "tz": "America/Halifax",
+  "center": {
+    "lat": 44.675,
+    "lon": -63.595
+  },
+  "bounds": {
+    "south": 44.5491,
+    "west": -63.7719,
+    "north": 44.8009,
+    "east": -63.4181
+  },
+  "air": {
+    "lat": 44.88,
+    "lon": -63.51,
+    "nm": 40
+  },
+  "airport": {
+    "icao": "CYHZ",
+    "iata": "YHZ",
+    "name": "Halifax / Stanfield",
+    "lat": 44.8808,
+    "lon": -63.5086,
+    "groundM": 145,
+    "geoidM": -21,
+    "runways": [
+      [
+        "05",
+        44.865614,
+        -63.527298,
+        "23",
+        44.889214,
+        -63.503986
+      ],
+      [
+        "14",
+        44.893742,
+        -63.517459,
+        "32",
+        44.881566,
+        -63.493107
+      ]
+    ]
+  },
+  "view": {
+    "open": {
+      "x": 1742,
+      "z": 2724,
+      "dist": 4600,
+      "az": 325,
+      "tilt": 26
+    },
+    "openPhone": {
+      "x": 1742,
+      "z": 2724,
+      "dist": 6000,
+      "az": 325,
+      "tilt": 28
+    }
+  },
+  "places": [
+    [
+      "Downtown",
+      {
+        "x": 1662,
+        "z": 3002,
+        "dist": 3000,
+        "az": 290,
+        "tilt": 34
+      }
+    ],
+    [
+      "Whole city",
+      {
+        "x": 0,
+        "z": 0,
+        "dist": 30800,
+        "az": 0,
+        "tilt": 50
+      }
+    ],
+    [
+      "Citadel Hill",
+      {
+        "x": 1164,
+        "z": 3058,
+        "dist": 1800,
+        "az": 60,
+        "tilt": 34
+      }
+    ],
+    [
+      "Harbour ferries",
+      {
+        "x": 1979,
+        "z": 2113,
+        "dist": 3200,
+        "az": 20,
+        "tilt": 28
+      }
+    ],
+    [
+      "Downtown Dartmouth",
+      {
+        "x": 2137,
+        "z": 1056,
+        "dist": 2400,
+        "az": 40,
+        "tilt": 36
+      }
+    ],
+    [
+      "Macdonald Bridge",
+      {
+        "x": 1187,
+        "z": 1112,
+        "dist": 2600,
+        "az": 330,
+        "tilt": 24
+      }
+    ],
+    [
+      "MacKay Bridge",
+      {
+        "x": -1409,
+        "z": -178,
+        "dist": 2800,
+        "az": 320,
+        "tilt": 24
+      }
+    ],
+    [
+      "Bedford Basin",
+      {
+        "x": -2771,
+        "z": -2669,
+        "dist": 10000,
+        "az": 330,
+        "tilt": 30
+      }
+    ],
+    [
+      "Fairview Cove",
+      {
+        "x": -2600,
+        "z": 650,
+        "dist": 2800,
+        "az": 150,
+        "tilt": 34
+      }
+    ],
+    [
+      "South End container terminal",
+      {
+        "x": 2612,
+        "z": 5115,
+        "dist": 2600,
+        "az": 320,
+        "tilt": 32
+      }
+    ],
+    [
+      "George's Island",
+      {
+        "x": 2771,
+        "z": 3781,
+        "dist": 2000,
+        "az": 300,
+        "tilt": 28
+      }
+    ],
+    [
+      "Northwest Arm",
+      {
+        "x": -396,
+        "z": 4670,
+        "dist": 4500,
+        "az": 330,
+        "tilt": 30
+      }
+    ],
+    [
+      "McNabs Island",
+      {
+        "x": 5937,
+        "z": 7228,
+        "dist": 7500,
+        "az": 340,
+        "tilt": 28
+      }
+    ],
+    [
+      "Bedford",
+      {
+        "x": -5145,
+        "z": -5960,
+        "dist": 3500,
+        "az": 330,
+        "tilt": 36
+      }
+    ]
+  ],
+  "text": {
+    "standing": "An independent experiment. Not affiliated with or endorsed by any data provider. Not for navigation, safety or travel decisions.",
+    "searchHint": "Try “Citadel”, “Route 1”, “Alderney” or “Bedford Basin”.",
+    "buildingRest": "Footprint: OpenStreetMap and Overture. Height: measured by aerial LiDAR (2018 to 2020), or from the building permit when newer, otherwise estimated",
+    "form": "Building footprints are mapped and most heights are measured from the air. Colours, windows and trees are stylized.",
+    "credits": [
+      "City form: © ",
+      [
+        "OpenStreetMap contributors",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      ", Overture Maps Foundation. Building heights: ",
+      [
+        "Natural Resources Canada HRDEM",
+        "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b"
+      ],
+      " (Open Government Licence – Canada). Transit, building permits and community boundaries: ",
+      [
+        "Halifax Regional Municipality open data",
+        "https://data-hrm.hub.arcgis.com/pages/open-data-licence"
+      ],
+      ". Aircraft: ",
+      [
+        "adsb.fi",
+        "https://adsb.fi/"
+      ],
+      " and ",
+      [
+        "adsb.lol",
+        "https://adsb.lol/"
+      ],
+      " (ODbL). Ships: ",
+      [
+        "Open Waters AIS",
+        "https://openwaters.io/ais"
+      ],
+      " (ODbL). Tide: ",
+      [
+        "Canadian Hydrographic Service",
+        "https://tides.gc.ca/en/web-services-offered-canadian-hydrographic-service"
+      ],
+      ". Weather and warnings: ",
+      [
+        "Environment and Climate Change Canada",
+        "https://weather.gc.ca/"
+      ],
+      ", with cloud from ",
+      [
+        "Open-Meteo",
+        "https://open-meteo.com/"
+      ],
+      " (CC BY 4.0). Nature: ",
+      [
+        "iNaturalist",
+        "https://www.inaturalist.org/"
+      ],
+      ". "
+    ]
+  },
+  "units": "metric",
+  "sea": [
+    44.4,
+    -63.78,
+    44.8,
+    -63.3
+  ],
+  "transit": [
+    {
+      "id": "halifax",
+      "name": "Halifax Transit",
+      "vehicles": "https://gtfs.halifax.ca/realtime/Vehicle/VehiclePositions.pb",
+      "gtfs": "https://gtfs.halifax.ca/static/google_transit.zip"
+    }
+  ],
+  "labels": {
+    "water": [
+      [
+        "Halifax Harbour",
+        3958,
+        4559,
+        60
+      ],
+      [
+        "Bedford Basin",
+        -2771,
+        -2335,
+        60
+      ],
+      [
+        "The Narrows",
+        -79,
+        445,
+        12
+      ],
+      [
+        "Northwest Arm",
+        -475,
+        4670,
+        16
+      ],
+      [
+        "Eastern Passage",
+        7679,
+        6338,
+        20
+      ],
+      [
+        "Lake Banook",
+        3246,
+        -890,
+        8
+      ],
+      [
+        "Lake Micmac",
+        3721,
+        -2335,
+        10
+      ]
+    ]
+  }
+}

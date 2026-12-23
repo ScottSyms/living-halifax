@@ -1,0 +1,122 @@
+[
+ {
+  "id": "transit-halifax",
+  "name": "Halifax Transit buses and ferries",
+  "provider": "Halifax Transit (Halifax Regional Municipality)",
+  "category": "transit",
+  "docs": "https://www.halifax.ca/home/open-data/halifax-transit-open-data",
+  "endpoint": "https://gtfs.halifax.ca/realtime/Vehicle/VehiclePositions.pb",
+  "dataType": "GTFS-realtime vehicle positions",
+  "coverage": "Halifax Regional Municipality",
+  "auth": "none",
+  "pricing": "free",
+  "rateLimit": "not published; polled every 15 s",
+  "updateFrequency": "seconds",
+  "observedLatency": null,
+  "license": "Open Data Licence, Halifax Regional Municipality (read the full terms before going public)",
+  "class": "live",
+  "status": "integrated",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200, 22 kB of protobuf; 235 vehicles"
+  },
+  "limitations": "The Alderney and Woodside ferries are in the schedule but were not among the live vehicles when checked; they are seen through AIS instead.",
+  "adapter": "server/src/adapters/transit/gtfs-rt.ts"
+ },
+ {
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "status": "integrated",
+  "id": "tide-halifax",
+  "name": "Halifax Harbour tide",
+  "provider": "Canadian Hydrographic Service (Fisheries and Oceans Canada)",
+  "category": "water",
+  "docs": "https://api-iwls.dfo-mpo.gc.ca/swagger-ui/index.html",
+  "endpoint": "https://api-iwls.dfo-mpo.gc.ca/api/v1/stations/5cebf1e23d0f4a073c4bbfac/data",
+  "dataType": "JSON: observed, predicted and forecast water levels",
+  "coverage": "Bedford Institute gauge, Bedford Basin",
+  "rateLimit": "3 requests a second, 30 a minute",
+  "updateFrequency": "1 min",
+  "license": "Canadian Hydrographic Service data licence (read the full terms before going public)",
+  "class": "live",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200; newest observation under a minute old"
+  },
+  "limitations": "Levels are above chart datum and are shown about the mean water level of 1.10 m. When the gauge is silent the predicted tide is used and marked estimated. Not for navigation.",
+  "adapter": "cities/halifax/adapters/water/tide.ts"
+ },
+ {
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "status": "integrated",
+  "id": "weather-now",
+  "name": "Weather round the harbour",
+  "provider": "Environment and Climate Change Canada; Open-Meteo",
+  "category": "weather",
+  "docs": "https://api.weather.gc.ca/collections/swob-realtime",
+  "endpoint": "https://api.weather.gc.ca/collections/swob-realtime/items",
+  "dataType": "GeoJSON, surface observations",
+  "coverage": "Nine stations inside the map",
+  "rateLimit": "not published; polled every 10 min",
+  "updateFrequency": "1 to 60 min by station",
+  "license": "Environment and Climate Change Canada Data Servers End-use Licence; Open-Meteo CC BY 4.0, non-commercial free tier",
+  "class": "near-real-time",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200; 121 reports from 9 stations in 75 to 100 min"
+  },
+  "limitations": "No station here reports cloud, visibility or the kind of precipitation, so those come from the Open-Meteo model.",
+  "adapter": "cities/halifax/adapters/env/weather.ts"
+ },
+ {
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "status": "integrated",
+  "id": "eccc-alerts",
+  "name": "Weather warnings",
+  "provider": "Environment and Climate Change Canada",
+  "category": "weather",
+  "docs": "https://api.weather.gc.ca/collections/weather-alerts",
+  "endpoint": "https://api.weather.gc.ca/collections/weather-alerts/items",
+  "dataType": "GeoJSON",
+  "coverage": "Forecast regions that touch the map",
+  "rateLimit": "not published; polled every 2 min",
+  "updateFrequency": "as issued",
+  "license": "Environment and Climate Change Canada Data Servers End-use Licence",
+  "class": "live",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200; one special weather statement in force"
+  },
+  "limitations": "Not a warning service: use weather.gc.ca for decisions.",
+  "adapter": "cities/halifax/adapters/env/alerts.ts"
+ },
+ {
+  "auth": "none",
+  "pricing": "free",
+  "observedLatency": null,
+  "status": "integrated",
+  "id": "transit-alerts-halifax",
+  "name": "Halifax Transit service alerts",
+  "provider": "Halifax Transit (Halifax Regional Municipality)",
+  "category": "transit",
+  "docs": "https://www.halifax.ca/home/open-data/halifax-transit-open-data",
+  "endpoint": "https://gtfs.halifax.ca/realtime/Alert/Alerts.pb",
+  "dataType": "GTFS-realtime service alerts",
+  "coverage": "Halifax Regional Municipality",
+  "rateLimit": "not published; polled every minute",
+  "updateFrequency": "as issued",
+  "license": "Open Data Licence, Halifax Regional Municipality (read the full terms before going public)",
+  "class": "live",
+  "tested": {
+   "at": "2026-12-23",
+   "result": "HTTP 200; 34 alerts, all stop closures"
+  },
+  "limitations": "One alert is sent for each route and direction; they are joined into one for each stop, placed from stops.json (OpenStreetMap and the timetable).",
+  "adapter": "cities/halifax/adapters/transit/alerts.ts"
+ }
+]
